@@ -16,8 +16,8 @@ class AttendanceRecordSeeder extends Seeder
 
     public function run(): void
     {
-        // 全ユーザーを取得
-        $users = User::all();
+        //user1 以外の全ユーザーを取得（user1 は特別データを別で作るため）
+        $users = User::where('email', '!=', 'user1@example.com')->get();
         // 1か月分の期間を作成(開始日～終了日）
         $period = CarbonPeriod::create('2026-12-01', '2026-12-31');
 
