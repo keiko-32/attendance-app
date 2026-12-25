@@ -16,12 +16,12 @@ class AttendanceRecordSeeder extends Seeder
 
     public function run(): void
     {
-        // 一般ユーザー1を取得
-        $user = User::where('email', 'user1@example.com')->first();
+        // 全ユーザーを取得
+        $users = User::all();
+        // 1か月分の期間を作成(開始日～終了日）
+        $period = CarbonPeriod::create('2026-12-01', '2026-12-31');
 
-        if ($user) {
-            // 1か月分の期間を作成(開始日～終了日）
-            $period = CarbonPeriod::create('2026-12-01', '2026-12-31');
+        foreach ($users as $user) {
             foreach ($period as $date) {
                 // 平日（月～金）のみ処理す（土日はスキップ）
                 if ($date->isWeekday()) {
