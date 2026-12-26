@@ -16,14 +16,14 @@ class AttendanceRecordSeeder extends Seeder
 
     public function run(): void
     {
-        //user1 以外の全ユーザーを取得（user1 は特別データを別で作るため）
+        // user2・user3：12月の平日ぜんぶ（user1 は特別データを別で作るため）
         $users = User::where('email', '!=', 'user1@example.com')->get();
         // 1か月分の期間を作成(開始日～終了日）
         $period = CarbonPeriod::create('2026-12-01', '2026-12-31');
 
         foreach ($users as $user) {
             foreach ($period as $date) {
-                // 平日（月～金）のみ処理す（土日はスキップ）
+                // 平日（月～金）のみ処理する（土日はスキップ）
                 if ($date->isWeekday()) {
                     $record = AttendanceRecord::create([
                         'user_id' => $user->id,
@@ -33,7 +33,6 @@ class AttendanceRecordSeeder extends Seeder
                     ]);
 
 
-
                     // 作成したレコードのID(attendance->id)を紐づけて休憩レコードを作成する
                     BreakTime::create([
                         'attendance_record_id' => $record->id,
@@ -41,6 +40,66 @@ class AttendanceRecordSeeder extends Seeder
                         'break_out' => '13:00',
                     ]);
                 }
+            }
+        }
+
+        // ===== user1：今月の意図的データ（17日分） =====
+        // user1のデータを取得
+        $user = User::where('email', 'user1@example.com')->first();
+        // 17日分の平日を確保できるよう期間を指定
+        $period = CarbonPeriod::create('2026-12-01', '2026-12-31');
+
+        // 17日分の勤務スケジュール定義
+        // 通常10日/残業3回/遅刻2回/早退1回/長時間労働1日(合計17日)
+        $patterns = [
+            ['in' => '09:00', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '20:00'],
+            ['in' => '09:00', 'out' => '20:00'],
+            ['in' => '09:00', 'out' => '20:00'],
+            ['in' => '09:30', 'out' => '18:00'],
+            ['in' => '09:30', 'out' => '18:00'],
+            ['in' => '09:00', 'out' => '17:00'],
+            ['in' => '08:00', 'out' => '21:00'],
+
+
+        ];
+        $count = 0; // 何日分作ったかを数える($patternsの何番目を使うかにもなる)
+
+
+        foreach ($period as $date) {
+            if ($date->isWeekday()) {
+                $shift = $patterns[$count]; // 今日の時間
+
+                // 勤怠レコードを作成して変数にいれる
+                $attendance = AttendanceRecord::create([
+                    'user_id' => $user->id,
+                    'date' => $date->format('Y-m-d'),
+                    'clock_in' => $shift['in'],
+                    'clock_out' => $shift['out'],
+                ]);
+
+                // 作った勤怠レコードのIDを使って、12：00－13：00の休憩を作成
+                BreakTime::create([
+                    'attendance_record_id' => $attendance->id,
+                    'break_in' => '12:00',
+                    'break_out' => '13:00',
+                ]);
+                $count++;
+
+                // 17日分作ったら、パターンを使い切ったので終わり
+                if ($count === 17) {
+                    break;
+                }
+
             }
         }
     }
