@@ -19,7 +19,7 @@ class AttendanceRecordSeeder extends Seeder
         // user2・user3：12月の平日ぜんぶ（user1 は特別データを別で作るため）
         $users = User::where('email', '!=', 'user1@example.com')->get();
         // 1か月分の期間を作成(開始日～終了日）
-        $period = CarbonPeriod::create('2026-12-01', '2026-12-31');
+        $period = CarbonPeriod::create(now()->startOfMonth(),now()->endOfMonth());
 
         foreach ($users as $user) {
             foreach ($period as $date) {
@@ -47,7 +47,7 @@ class AttendanceRecordSeeder extends Seeder
         // user1のデータを取得
         $user = User::where('email', 'user1@example.com')->first();
         // 17日分の平日を確保できるよう期間を指定
-        $period = CarbonPeriod::create('2026-12-01', '2026-12-31');
+        $period = CarbonPeriod::create(now()->startOfMonth(),now()->endOfMonth());
 
         // 17日分の勤務スケジュール定義
         // 通常10日/残業3回/遅刻2回/早退1回/長時間労働1日(合計17日)
