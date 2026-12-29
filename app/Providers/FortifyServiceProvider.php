@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Providers;
+use Laravel\Fortify\Http\Requests\LoginRequest as FortifyLoginRequest;
+use App\Http\Requests\LoginRequest;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
@@ -21,7 +23,8 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // FortifyのLoginRequestを自作のLoginRequestに差し替える
+        $this->app->bind(FortifyLoginRequest::class, LoginRequest::class);
     }
 
     /**
@@ -29,10 +32,16 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-
+        // 会員登録の画面
         Fortify::registerView(
             function () {
                 return view('user.register');
+            }
+        );
+        // ログインの画面
+        Fortify::loginView(
+            function () {
+                return view('user.user-login');
             }
         );
 
