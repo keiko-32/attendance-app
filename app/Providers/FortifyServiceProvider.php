@@ -17,6 +17,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use App\Http\Responses\LoginResponse;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -27,6 +29,9 @@ class FortifyServiceProvider extends ServiceProvider
     {
         // FortifyのLoginRequestを自作のLoginRequestに差し替える
         $this->app->bind(FortifyLoginRequest::class, LoginRequest::class);
+
+        // Fortifyのログイン後の案内係を、自作のLoginResponseに差し替える
+        $this->app->bind(LoginResponseContract::class, LoginResponse::class);
     }
 
     /**
