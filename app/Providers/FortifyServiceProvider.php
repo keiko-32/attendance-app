@@ -3,6 +3,8 @@
 namespace App\Providers;
 use Laravel\Fortify\Http\Requests\LoginRequest as FortifyLoginRequest;
 use App\Http\Requests\LoginRequest;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
@@ -59,6 +61,26 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
+        });
+
+        // ログイン時の本人確認（一般・管理者の両方で使われる）
+        Fortify::authenticateUsing(function (Request $request) {
+            // 入力されたメールで名簿から1人探す
+            $user = User::where('email', $request->email)->first();
+
+
+            // 名簿にいない、またはパスワードがちがう→ログイン失敗
+            if (!$user || !Hash::check($request->password, $user->password)) {
+                return null;
+            }
+
+            // 管理者ログイン（/admin/login）から来たのに、管理者ではない → ログイン失敗
+            if ($request->is('admin/login') && !$user->isAdmin()) {
+                return null;
+            }
+
+            // すべて通過→ログイン成功（この人を返す）
+            return $user;
         });
 
     }

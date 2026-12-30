@@ -2,21 +2,19 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AttendanceController;
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
-*/
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
-Route::get('/', function () {
-    return view('welcome');
+
+
+// 管理者ログイン画面（ログインしていない人も見られるようにauthの外に置く）
+Route::get('/admin/login', function () {
+    return view('admin.admin-login');
 });
-Route::middleware('auth')->group(function(){
+Route::post('/admin/login',[AuthenticatedSessionController::class, 'store']);
+
+// ===========ログインした人だけ=============
+Route::middleware('auth')->group(function () {
+    // 打刻画面（一般ユーザー）
     Route::get('/attendance', [AttendanceController::class, 'index']);
 
 });
