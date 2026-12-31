@@ -14,7 +14,8 @@ Route::post('/admin/login',[AuthenticatedSessionController::class, 'store']);
 
 // ===========ログインした人だけ=============
 Route::middleware('auth')->group(function () {
-    // 打刻画面（一般ユーザー）
-    Route::get('/attendance', [AttendanceController::class, 'index']);
+    Route::get('/attendance', [AttendanceController::class, 'index']); // 打刻画面（一般ユーザー） 
+    Route::post('/attendance', [AttendanceController::class, 'store']); // 打刻する（出勤・退勤・休憩）
+
 
 });
