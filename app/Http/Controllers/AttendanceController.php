@@ -15,9 +15,11 @@ class AttendanceController extends Controller
     public function index()
     {
         $user = auth()->user(); // ログインしている人
-        $formattedDate = now()->format('Y年n月j日'); // 今日の日付
+        $formattedDate = now()->locale('ja')->isoFormat('YYYY年M月D日(ddd)');  // 日付・曜日を日本語にする
         $formattedTime = now()->format('H:i'); // 今の時刻
 
         return view('user.attendance-register', compact('user', 'formattedDate', 'formattedTime'));
+
+       
     }
 }
