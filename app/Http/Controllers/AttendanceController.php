@@ -79,6 +79,17 @@ class AttendanceController extends Controller
             }
         }
 
+        // 退勤ボタンが押されたとき
+        if ($request->action === 'clock_out') {
+            // 出勤中の時だけ（１日１回）
+            if ($user->attendance_status === '出勤中') {
+                // 今日の出勤簿のclock_outに、今の時刻を入れる
+                $record->update([
+                    'clock_out' => now()->format('H:i')
+                ]);
+            }
+        }
+
 
         // 打刻画面に戻る
         return redirect('/attendance');
