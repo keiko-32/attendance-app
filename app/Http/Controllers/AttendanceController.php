@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\AttendanceRecord;
+use App\Models\BreakTime;
 
 class AttendanceController extends Controller
 {
@@ -51,7 +52,23 @@ class AttendanceController extends Controller
             }
         }
 
+        // 休憩入りボタン
+        if ($request->action === 'break_in') {
+            // 出勤中の時だけ（１日に何回でもOK)
+            if ($user->attendance_status === '出勤中') {
+                // 休憩を１行作る
+                BreakTime::create([
+                    'attendance_record_id' => $record->id,
+                    'break_in' => now()->format('H:i'),
+                ]);
+            }
+
+        }
+
+
         // 打刻画面に戻る
         return redirect('/attendance');
+
+
     }
 }
