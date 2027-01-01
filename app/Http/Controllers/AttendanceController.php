@@ -65,6 +65,20 @@ class AttendanceController extends Controller
 
         }
 
+        // 休憩戻ボタンが押されたとき
+        if ($request->action === 'break_out') {
+            // 休憩中のときだけ
+            if ($user->attendance_status === '休憩中') {
+                // 終わっていない休憩（break_out が空っぽ）を1件探す
+                $breakTime = $record->breakTimes()->whereNull('break_out')->first();
+
+                // その休憩の break_out に、今の時刻を入れる
+                $breakTime->update([
+                    'break_out' => now()->format('H:i'),
+                ]);
+            }
+        }
+
 
         // 打刻画面に戻る
         return redirect('/attendance');
